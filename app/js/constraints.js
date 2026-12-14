@@ -416,7 +416,7 @@ function renderRules() {
 }
 
 function duplicateRule(index) {
-  const copy = structuredClone(rules[index]);
+  const copy = cloneJson(rules[index]);
 
   copy.name = (copy.name || "") + "(コピー)";
   rules.splice(index + 1, 0, copy);
@@ -431,7 +431,7 @@ function deleteRule(index) {
 }
 
 function getRules() {
-  return structuredClone(rules);
+  return cloneJson(rules);
 }
 
 function loadRules(loadedRules) {

@@ -89,3 +89,8 @@ function issueLine(level, text) {
 
   return div;
 }
+
+// JSON で表せるデータの複製。structuredClone は Chrome/Edge 98 以降のため使わない
+function cloneJson(value) {
+  return JSON.parse(JSON.stringify(value));
+}
