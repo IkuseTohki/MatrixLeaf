@@ -1,0 +1,22 @@
+{
+  "name": "leaf-project",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "MatrixLeaf - テストケースの組合せを生成するツール",
+  "scripts": {
+    "serve": "python3 -m http.server 8000 --directory app",
+    "check": "node scripts/check.js",
+    "test": "node --test \"tests/*.test.js\"",
+    "format": "prettier --write \"app/js/*.js\" \"tests/**/*.js\" \"scripts/*.js\"",
+    "format:check": "prettier --check \"app/js/*.js\" \"tests/**/*.js\" \"scripts/*.js\"",
+    "verify": "npm run check && npm run format:check && npm test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "jsdom": "^26.1.0",
+    "prettier": "^3.6.2"
+  }
+}

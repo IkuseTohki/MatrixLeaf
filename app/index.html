@@ -8,56 +8,25 @@
     <!-- 視認性の高い UD フォント(オフライン運用の場合は fonts/ に配置して @font-face で指定) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap"
-      rel="stylesheet"
-    />
+    <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="css/style.css" />
   </head>
 
   <body>
     <div class="app">
       <header class="bar">
-        <div class="brand">
-          <img
-            class="logo"
-            src="img/logo.svg"
-            alt=""
-            width="28"
-            height="28"
-          />MatrixLeaf
-        </div>
+        <div class="brand"><img class="logo" src="img/logo.svg" alt="" width="28" height="28" />MatrixLeaf</div>
 
         <span class="save" id="saveInfo">自動保存 未保存</span>
 
         <div class="hist" role="group" aria-label="履歴">
-          <button
-            type="button"
-            class="icon-btn"
-            id="undo"
-            aria-label="元に戻す"
-            title="元に戻す(履歴なし)"
-            disabled
-          >
-            <svg class="ic" aria-hidden="true"><use href="#un" /></svg>
-          </button>
-          <button
-            type="button"
-            class="icon-btn"
-            id="redo"
-            aria-label="やり直す"
-            title="やり直す(履歴なし)"
-            disabled
-          >
-            <svg class="ic" aria-hidden="true"><use href="#re" /></svg>
-          </button>
+          <button type="button" class="icon-btn" id="undo" aria-label="元に戻す" title="元に戻す(履歴なし)" disabled><svg class="ic" aria-hidden="true"><use href="#un"/></svg></button>
+          <button type="button" class="icon-btn" id="redo" aria-label="やり直す" title="やり直す(履歴なし)" disabled><svg class="ic" aria-hidden="true"><use href="#re"/></svg></button>
         </div>
 
         <span class="spacer"></span>
 
-        <span class="chip" id="lintChip" title="整合性チェックの状態"
-          >整合性 未チェック</span
-        >
+        <span class="chip" id="lintChip" title="整合性チェックの状態">整合性 未チェック</span>
 
         <div class="btns">
           <button type="button" class="btn" id="newProject">新規作成</button>
@@ -68,38 +37,24 @@
         <span class="help" tabindex="0" role="button" aria-label="ヘルプ">
           <span aria-hidden="true">?</span>
           <div class="pop" role="tooltip">
-            <p class="pop-version">
-              MatrixLeaf <span id="appVersion">v0.1.0</span>
-            </p>
+            <p class="pop-version">MatrixLeaf <span id="appVersion">v0.1.0</span></p>
             <h4>ショートカット</h4>
             <dl>
-              <dt>Ctrl+Enter</dt>
-              <dd>生成(制約編集中は保存)</dd>
-              <dt>Ctrl+S</dt>
-              <dd>JSON保存</dd>
-              <dt>Alt+C</dt>
-              <dd>結果をコピー</dd>
-              <dt>Alt+N</dt>
-              <dd>条件を追加</dd>
-              <dt>Alt+R</dt>
-              <dd>制約ルールを追加</dd>
-              <dt>Ctrl+Z</dt>
-              <dd>元に戻す(入力欄内は文字の取り消し)</dd>
-              <dt>Ctrl+Y</dt>
-              <dd>やり直す</dd>
-              <dt>—</dt>
-              <dd>自動保存はこのブラウザ内のみ。共有は JSON保存を使います</dd>
-              <dt>Esc</dt>
-              <dd>編集/全画面を閉じる</dd>
+              <dt>Ctrl+Enter</dt><dd>生成(制約編集中は保存)</dd>
+              <dt>Ctrl+S</dt><dd>JSON保存</dd>
+              <dt>Alt+C</dt><dd>結果をコピー</dd>
+              <dt>Alt+N</dt><dd>条件を追加</dd>
+              <dt>Alt+R</dt><dd>制約ルールを追加</dd>
+              <dt>Ctrl+Z</dt><dd>元に戻す(入力欄内は文字の取り消し)</dd>
+              <dt>Ctrl+Y</dt><dd>やり直す</dd>
+              <dt>—</dt><dd>自動保存はこのブラウザ内のみ。共有は JSON保存を使います</dd>
+              <dt>Esc</dt><dd>編集/全画面を閉じる</dd>
             </dl>
             <h4>制約ルールの書き方</h4>
             <p>IF 条件 THEN アクション の形式です。</p>
             <p>演算子: = != &gt; &gt;= &lt; &lt;=(&gt; 系は単一の数値)</p>
             <p>複数の値は | 区切りで OR 条件(= と != のみ)</p>
-            <p>
-              アクション: D.C.(どちらでもよい) / FIX(値を固定) /
-              EXCLUDE(組合せから除外)
-            </p>
+            <p>アクション: D.C.(どちらでもよい) / FIX(値を固定) / EXCLUDE(組合せから除外)</p>
           </div>
         </span>
       </header>
@@ -107,191 +62,57 @@
       <main class="ws" id="ws">
         <div class="pane" id="paneDefs">
           <section class="sec">
-            <div class="ph">
-              <button
-                type="button"
-                class="icon-btn sec-toggle"
-                aria-label="折り畳む"
-              >
-                <svg class="ic" aria-hidden="true"><use href="#cd" /></svg>
-              </button>
-              <h2>1. 条件</h2>
-              <button
-                type="button"
-                class="btn-text"
-                id="add"
-                aria-label="条件を追加"
-              >
-                + 追加
-              </button>
-            </div>
+            <div class="ph"><button type="button" class="icon-btn sec-toggle" aria-label="折り畳む"><svg class="ic" aria-hidden="true"><use href="#cd"/></svg></button><h2>1. 条件</h2><button type="button" class="btn-text" id="add" aria-label="条件を追加">+ 追加</button></div>
             <div id="conditions"></div>
           </section>
 
           <section class="sec">
-            <div class="ph">
-              <button
-                type="button"
-                class="icon-btn sec-toggle"
-                aria-label="折り畳む"
-              >
-                <svg class="ic" aria-hidden="true"><use href="#cd" /></svg>
-              </button>
-              <h2>2. 制約ルール (IF-THEN)</h2>
-              <button
-                type="button"
-                class="btn-text"
-                id="addRule"
-                aria-label="制約ルールを追加"
-              >
-                + 追加
-              </button>
+            <div class="ph"><button type="button" class="icon-btn sec-toggle" aria-label="折り畳む"><svg class="ic" aria-hidden="true"><use href="#cd"/></svg></button><h2>2. 制約ルール (IF-THEN)</h2>
+              <button type="button" class="btn-text" id="addRule" aria-label="制約ルールを追加">+ 追加</button>
             </div>
             <div id="ruleList" class="rule-list"></div>
           </section>
 
           <section class="sec">
-            <div class="ph">
-              <button
-                type="button"
-                class="icon-btn sec-toggle"
-                aria-label="折り畳む"
-              >
-                <svg class="ic" aria-hidden="true"><use href="#cd" /></svg>
-              </button>
-              <h2>3. 境界値の定義</h2>
-              <button
-                type="button"
-                class="btn-text"
-                id="addBoundary"
-                aria-label="境界値を追加"
-              >
-                + 追加
-              </button>
+            <div class="ph"><button type="button" class="icon-btn sec-toggle" aria-label="折り畳む"><svg class="ic" aria-hidden="true"><use href="#cd"/></svg></button><h2>3. 境界値の定義</h2>
+              <button type="button" class="btn-text" id="addBoundary" aria-label="境界値を追加">+ 追加</button>
             </div>
             <div id="boundaries" class="boundary-list"></div>
           </section>
         </div>
 
-        <div
-          class="split"
-          id="split"
-          role="separator"
-          aria-orientation="vertical"
-          aria-label="分割位置(ドラッグで変更 / ダブルクリックで戻す)"
-          tabindex="0"
-        >
+        <div class="split" id="split" role="separator" aria-orientation="vertical"
+          aria-label="分割位置(ドラッグで変更 / ダブルクリックで戻す)" tabindex="0">
           <span class="grip"></span>
         </div>
 
         <div class="pane" id="paneOut">
           <section class="sec" id="secResult">
-            <div class="ph">
-              <button
-                type="button"
-                class="icon-btn sec-toggle"
-                aria-label="折り畳む"
-              >
-                <svg class="ic" aria-hidden="true"><use href="#cd" /></svg>
-              </button>
-              <h2>
-                結果プレビュー<span class="meta" id="resultCount">未生成</span>
-              </h2>
+            <div class="ph"><button type="button" class="icon-btn sec-toggle" aria-label="折り畳む"><svg class="ic" aria-hidden="true"><use href="#cd"/></svg></button><h2>結果プレビュー<span class="meta" id="resultCount">未生成</span></h2>
               <span class="meta" id="genTime" hidden></span>
-              <span
-                class="chip warn"
-                id="staleBadge"
-                hidden
-                title="条件・制約が変更されています。再生成してください"
-                >変更あり・要再生成</span
-              >
-              <button
-                type="button"
-                class="icon-btn"
-                id="fullscreen"
-                aria-label="全画面表示"
-              >
-                <svg class="ic" aria-hidden="true"><use href="#ex" /></svg>
-              </button>
+              <span class="chip warn" id="staleBadge" hidden title="条件・制約が変更されています。再生成してください">変更あり・要再生成</span>
+              <button type="button" class="icon-btn" id="fullscreen" aria-label="全画面表示"><svg class="ic" aria-hidden="true"><use href="#ex"/></svg></button>
             </div>
             <div class="toolbar">
-              <span class="seg" role="group" aria-label="生成方式"
-                ><button
-                  type="button"
-                  class="on"
-                  data-mode="full"
-                  aria-pressed="true"
-                >
-                  全組合せ</button
-                ><button
-                  type="button"
-                  data-mode="pairwise"
-                  aria-pressed="false"
-                >
-                  ペアワイズ
-                </button></span
-              >
-              <span class="meta" title="制約を適用する前の、全組合せの件数"
-                >組合せ総数 <span id="estimate">0 件</span></span
-              >
+              <span class="seg" role="group" aria-label="生成方式"><button type="button" class="on" data-mode="full" aria-pressed="true">全組合せ</button><button type="button" data-mode="pairwise" aria-pressed="false">ペアワイズ</button></span>
+              <span class="meta" title="制約を適用する前の、全組合せの件数">組合せ総数 <span id="estimate">0 件</span></span>
               <span class="grow"></span>
               <button type="button" class="btn pri" id="full">生成</button>
               <button type="button" class="btn" id="copy">コピー</button>
             </div>
-            <div id="result">
-              <div class="empty">「生成」を押すと結果が表示されます</div>
-            </div>
-            <div class="legend">
-              <span><i class="lg-dc"></i>D.C.(どちらでもよい)</span
-              ><span><i class="lg-fix"></i>FIX(固定値)</span>
-            </div>
+            <div id="result"><div class="empty">「生成」を押すと結果が表示されます</div></div>
+            <div class="legend"><span><i class="lg-dc"></i>D.C.(どちらでもよい)</span><span><i class="lg-fix"></i>FIX(固定値)</span></div>
           </section>
 
           <section class="sec">
-            <div class="ph">
-              <button
-                type="button"
-                class="icon-btn sec-toggle"
-                aria-label="折り畳む"
-              >
-                <svg class="ic" aria-hidden="true"><use href="#cd" /></svg>
-              </button>
-              <h2>チェック結果</h2>
-              <button type="button" class="btn sm" id="runChecks">
-                チェック実行
-              </button>
+            <div class="ph"><button type="button" class="icon-btn sec-toggle" aria-label="折り畳む"><svg class="ic" aria-hidden="true"><use href="#cd"/></svg></button><h2>チェック結果</h2><button type="button" class="btn sm" id="runChecks">チェック実行</button></div>
+            <div class="chk-block">
+              <h3>制約ルール(整合性チェック)<span class="chip warn" id="consistencyStale" hidden title="条件・制約が変更されています。再チェックしてください">変更あり・要再チェック</span></h3>
+              <div id="consistencyResult"><div class="empty">未実行(「チェック実行」を押してください)</div></div>
             </div>
             <div class="chk-block">
-              <h3>
-                制約ルール(整合性チェック)<span
-                  class="chip warn"
-                  id="consistencyStale"
-                  hidden
-                  title="条件・制約が変更されています。再チェックしてください"
-                  >変更あり・要再チェック</span
-                >
-              </h3>
-              <div id="consistencyResult">
-                <div class="empty">
-                  未実行(「チェック実行」を押してください)
-                </div>
-              </div>
-            </div>
-            <div class="chk-block">
-              <h3>
-                境界値の定義(境界値チェック)<span
-                  class="chip warn"
-                  id="boundaryStale"
-                  hidden
-                  title="条件・境界値が変更されています。再チェックしてください"
-                  >変更あり・要再チェック</span
-                >
-              </h3>
-              <div id="boundaryResult">
-                <div class="empty">
-                  未実行(「チェック実行」を押してください)
-                </div>
-              </div>
+              <h3>境界値の定義(境界値チェック)<span class="chip warn" id="boundaryStale" hidden title="条件・境界値が変更されています。再チェックしてください">変更あり・要再チェック</span></h3>
+              <div id="boundaryResult"><div class="empty">未実行(「チェック実行」を押してください)</div></div>
             </div>
           </section>
         </div>
@@ -300,17 +121,10 @@
 
     <div id="ruleDrawer" class="drawer-wrap" hidden>
       <div class="scrim" data-close></div>
-      <aside
-        class="drawer"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="drawerTitle"
-      >
+      <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
         <div class="dh">
           <h2 id="drawerTitle">制約ルールを編集</h2>
-          <button type="button" class="icon-btn" data-close aria-label="閉じる">
-            <svg class="ic" aria-hidden="true"><use href="#x" /></svg>
-          </button>
+          <button type="button" class="icon-btn" data-close aria-label="閉じる"><svg class="ic" aria-hidden="true"><use href="#x"/></svg></button>
         </div>
         <div class="db" id="dialogBody"></div>
         <div class="df">

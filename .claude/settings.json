@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run verify)",
+      "Bash(npm run check)",
+      "Bash(npm test)",
+      "Bash(npm run format)",
+      "Bash(npm run format:check)",
+      "Bash(node --check:*)",
+      "Bash(node --test:*)",
+      "Bash(git status)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)"
+    ],
+    "deny": ["Bash(rm -rf:*)", "Bash(git push:*)"]
+  }
+}

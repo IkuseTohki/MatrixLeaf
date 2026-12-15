@@ -1,0 +1,33 @@
+name: Release
+
+# v0.1.0 のようなタグを push すると、検証 → 配布用 ZIP の作成 → リリースの作成までを自動で行う
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: タグと package.json のバージョンが一致するか確認
+        run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+
+      - run: npm run verify
+
+      - name: 配布用 ZIP を作成(app/ だけを MatrixLeaf/ フォルダに入れる)
+        run: git archive --format=zip --prefix=MatrixLeaf/ -o "MatrixLeaf-${GITHUB_REF_NAME}.zip" HEAD:app
+
+      - name: リリースを作成
+        run: gh release create "$GITHUB_REF_NAME" "MatrixLeaf-${GITHUB_REF_NAME}.zip" --generate-notes --verify-tag
+        env:
+          GH_TOKEN: ${{ github.token }}

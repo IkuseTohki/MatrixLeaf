@@ -1,7 +1,7 @@
 # MatrixLeaf
 
-条件(因子)と値から、テストケースの組合せを生成するツールです。
-ビルド不要で、ブラウザだけで動作します。
+テストケースの組合せ(条件 × 値)を生成するツールです。
+ブラウザだけで動作し、インストールやビルドは不要です。
 
 ## 主な機能
 
@@ -13,27 +13,34 @@
 - **Undo / Redo**、**自動保存**、**JSON の保存・読込**
 - 結果は **TSV でコピー**して、Excel にそのまま貼り付け可能
 
+## ダウンロード
+
+1. [Releases](../../releases) から、最新の `MatrixLeaf-vX.Y.Z.zip` をダウンロード
+2. ZIP を展開
+3. `MatrixLeaf/index.html` をブラウザで開く
+
+Releases に自動で付く「Source code」は開発用のファイルを含むので、使うときは不要です。
+
 ## 使い方
 
-1. `MatrixLeaf.html` をブラウザで開く(ビルドや環境構築は不要)
-2. **1. 条件** に、条件名・型・値(カンマ区切り)を入力
-3. 必要に応じて **2. 制約ルール** と **3. 境界値の定義** を追加
-4. 結果プレビューで方式(全組合せ / ペアワイズ)を選び、**生成**
-5. **コピー** して Excel に貼り付け
+1. **1. 条件** に、条件名・型・値(カンマ区切り)を入力
+2. 必要に応じて **2. 制約ルール** と **3. 境界値の定義** を追加
+3. 結果プレビューで方式(全組合せ / ペアワイズ)を選び、**生成**
+4. **コピー** して Excel に貼り付け
 
-画面右上の **?** にマウスを重ねると、ショートカットと制約ルールの書き方が表示されます。
+画面右上の **?** にマウスを重ねると、バージョン、ショートカット、制約ルールの書き方が表示されます。
 
 ## ショートカット
 
-| キー            | 操作                                          |
-| --------------- | --------------------------------------------- |
-| Ctrl+Enter      | 生成(制約ルールの編集中は保存)                |
-| Ctrl+S          | JSON 保存                                     |
-| Alt+C           | 結果をコピー                                  |
-| Alt+N           | 条件を追加                                    |
-| Alt+R           | 制約ルールを追加                              |
+| キー | 操作 |
+|---|---|
+| Ctrl+Enter | 生成(制約ルールの編集中は保存) |
+| Ctrl+S | JSON 保存 |
+| Alt+C | 結果をコピー |
+| Alt+N | 条件を追加 |
+| Alt+R | 制約ルールを追加 |
 | Ctrl+Z / Ctrl+Y | 元に戻す / やり直す(入力欄内は文字の取り消し) |
-| Esc             | ドロワー・全画面を閉じる                      |
+| Esc | ドロワー・全画面を閉じる |
 
 ## 保存について
 
@@ -44,38 +51,39 @@
 
 ## 動作環境
 
-- 最新の Chrome / Edge / Firefox / Safari(CSS コンテナクエリを使用)
+- Chrome / Edge 88 以降、Firefox 78 以降、Safari 14.1 以降が目安です。
+  使っている機能から見積もった値で、古い版での実機確認はしていません。
+- 条件カードの自動折り返しは、コンテナクエリに対応したブラウザ(Chrome / Edge 105、Firefox 110、Safari 16 以降)で有効です。
+  それ以前のブラウザでは、画面幅で近似して折り返します。
 - フォント(BIZ UDPGothic)は Google Fonts から読み込みます。
-  オフラインで使う場合は、フォントファイルを `fonts/` に置き、`css/style.css` で `@font-face` を指定してください。
+  オフラインで使う場合は、フォントファイルを `app/fonts/` に置き、`app/css/style.css` で `@font-face` を指定してください。
 - ファイルを直接開く(`file://`)場合、自動保存の動作はブラウザによって異なります。
-  安定して使うには、Web サーバー経由で開くことをオススメします。
+  安定して使うには、Web サーバー経由で開くことをおすすめします。
 
   ```sh
-  python3 -m http.server 8000   # http://localhost:8000/MatrixLeaf.html
+  npm run serve   # http://localhost:8000/
   ```
 
-## ファイル構成
+## 開発
 
-```txt
-MatrixLeaf.html      画面
-css/style.css        スタイル
-img/logo.svg         ロゴ
-js/
-  ui.js              共通部品(エスケープ・トースト・イベント委譲など)
-  icons.js           SVG アイコン
-  matrixleaf.js      生成・結果表示・JSON 保存/読込
-  condition.js       条件の入力
-  constraints.js     制約ルール(カード・編集ドロワー)
-  boundary.js        境界値の定義とチェック
-  pairwise.js        ペアワイズ生成
-  analysis.js        件数の見積・整合性チェック
-  status.js          変更の検知(「要再生成」「要再チェック」の表示)
-  autosave.js        自動保存
-  history.js         Undo / Redo
-  layout.js          ペインの分割・全画面・ショートカット
+```sh
+npm install        # 初回のみ(Node.js 22 以上)
+npm run verify     # 静的チェック + 整形チェック + テスト
+npm run serve      # http://localhost:8000/
 ```
 
-JSON のバージョンは 2 です。version 1(条件名で参照する旧形式)は、読込時に自動で変換されます。
+```
+app/                 アプリ本体(配布するのはこのフォルダだけ)
+  index.html         画面
+  css/ js/ img/      スタイル・スクリプト・ロゴ
+tests/               回帰テスト(node:test + jsdom)
+scripts/check.js     静的チェック
+docs/                設計メモ(DESIGN.md)・リリース手順(RELEASE.md)
+CLAUDE.md            開発ガイド(規約・決定済みの仕様)
+```
+
+フレームワークやビルドは使いません。設計・規約は [CLAUDE.md](CLAUDE.md)、設計判断の理由は
+[docs/DESIGN.md](docs/DESIGN.md)、リリースの手順は [docs/RELEASE.md](docs/RELEASE.md) にあります。
 
 ## ライセンス
 

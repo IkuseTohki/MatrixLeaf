@@ -1,0 +1,8 @@
+# JS のみ Prettier で整形する(CSS は 1 ルール 1 行の書き方を意図的に使っている)
+node_modules
+package-lock.json
+*.css
+*.html
+*.md
+*.json
+*.svg
