@@ -143,11 +143,4 @@ document.addEventListener("DOMContentLoaded", () => {
     notifyConditionsChanged();
     recordHistory("条件を追加");
   });
-
-  // 初期サンプル
-  addCondition({
-    name: "取引種別",
-    type: "list",
-    values: ["引出", "預入", "残高照会"],
-  });
 });

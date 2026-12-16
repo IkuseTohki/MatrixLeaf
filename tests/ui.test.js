@@ -6,7 +6,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { loadApp, $, fire, plain } = require("./helpers/app");
+const { loadApp, $, fire, plain, setModel } = require("./helpers/app");
 
 const ROOT = path.resolve(__dirname, "..");
 const css = fs.readFileSync(path.join(ROOT, "app", "css", "style.css"), "utf8");
@@ -72,6 +72,7 @@ test("セクションの折り畳みボタンが動作する", async (t) => {
 test("制約ルールの追加フロー: ドロワーで保存 → カード表示 → 複製・無効化・削除", async (t) => {
   const w = await loadApp();
   t.after(() => w.close());
+  setModel(w, { conditions: [{ name: "A", values: ["a1", "a2"] }] });
 
   $(w, "addRule").click();
   assert.equal(w.isRuleDrawerOpen(), true);
@@ -104,6 +105,7 @@ test("制約ルールの追加フロー: ドロワーで保存 → カード表�
 test("ドロワー: Esc で閉じる。値が空のまま保存しようとすると警告して閉じない", async (t) => {
   const w = await loadApp();
   t.after(() => w.close());
+  setModel(w, { conditions: [{ name: "A", values: ["a1", "a2"] }] });
 
   $(w, "addRule").click();
   w.document
@@ -121,6 +123,7 @@ test("ドロワー: Esc で閉じる。値が空のまま保存しようとす�
 test('条件の値に " < & を含んでも、画面が壊れず値が保たれる', async (t) => {
   const w = await loadApp();
   t.after(() => w.close());
+  setModel(w, { conditions: [{ name: "A", values: ["a1", "a2"] }] });
   const nasty = 'a"b<c>&d';
   const values = w.document.querySelector(".cond-values");
 
@@ -151,4 +154,27 @@ test("ヘルプにバージョンが表示され、package.json と一致する"
 
   assert.equal($(w, "appVersion").textContent, `v${pkg.version}`);
   assert.ok($(w, "appVersion").closest(".pop"), "ヘルプのポップアップ内にある");
+});
+
+test("起動時は条件が空で、案内を表示する(初期値は置かない)", async (t) => {
+  const w = await loadApp();
+  t.after(() => w.close());
+
+  assert.equal(w.getConditionsRaw().length, 0);
+  assert.ok(
+    w.document.querySelector("#conditions:empty"),
+    "案内は CSS の :empty で表示される",
+  );
+  assert.equal($(w, "estimate").textContent, "0 件");
+  assert.equal($(w, "undo").disabled, true, "起動直後は元に戻せない");
+
+  $(w, "full").click();
+  assert.deepEqual(w.alerts, ["条件を入力してください"]);
+
+  $(w, "addRule").click();
+  assert.equal(
+    w.isRuleDrawerOpen(),
+    false,
+    "条件が無いと制約ルールは追加できない",
+  );
 });
