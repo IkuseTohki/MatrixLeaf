@@ -178,3 +178,16 @@ test("起動時は条件が空で、案内を表示する(初期値は置かな�
     "条件が無いと制約ルールは追加できない",
   );
 });
+
+test("結果テーブルは、列幅が文字数にフィットする(画面幅に引き伸ばさない)", () => {
+  const rule = css.match(/#result table\s*\{[^}]*\}/)?.[0] ?? "";
+
+  assert.ok(rule, "#result table のルールがある");
+  assert.doesNotMatch(rule, /(?<!min-|max-)width:\s*100%/);
+  assert.doesNotMatch(rule, /min-width/);
+  assert.match(
+    css,
+    /#result\s*\{[^}]*overflow-x:\s*auto/,
+    "幅が足りない場合は横スクロール",
+  );
+});
