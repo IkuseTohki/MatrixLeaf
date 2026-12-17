@@ -111,8 +111,9 @@ input:disabled, select:disabled { background: #eef1ef; color: #7a8a82; }
 .seg > button:disabled { color: #7a8a82; }
 #result { overflow-x: auto; }
 #result table { border-collapse: collapse; width: auto; background: #fff; font-size: 13px; border: 1px solid #c9d5ce; }
-#result th { background: #e1eae5; text-align: left; padding: 6px 10px; font-weight: 700; white-space: nowrap; }
-#result td { padding: 5px 10px; border-top: 1px solid #e1e8e4; white-space: nowrap; }
+#result th { background: #e1eae5; text-align: left; padding: 6px 15px; font-weight: 700; white-space: nowrap; }
+#result td { padding: 5px 15px; border-top: 1px solid #e1e8e4; white-space: nowrap; }
+#result th.num, #result td.num { text-align: right; }
 #result td.dc { background: #f0f2f1; color: #5a6a62; font-style: italic; }
 #result td.fix { background: #e2f3ea; color: #175c40; }
 .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; font-size: 12px; color: #54655c; }

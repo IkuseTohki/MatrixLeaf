@@ -131,6 +131,7 @@ function render(headers, rows) {
     rows,
     tsv: buildTsv(headers, rows),
     total: estimateCombinations(getConditions()),
+    types: getConditions().types,
     time:
       String(now.getHours()).padStart(2, "0") +
       ":" +
@@ -175,12 +176,26 @@ function showResult() {
     table.appendChild(tr);
   };
 
-  addRow(["No", ...r.headers], "th");
+  // 数値型の条件の列(と No 列)は右寄せにする
+  const numCol = [
+    "num",
+    ...(r.types ?? []).map((t) => (t === "number" ? "num" : "")),
+  ];
+  const withNum = (classes) =>
+    classes.map((c, k) => [c, numCol[k]].filter(Boolean).join(" "));
+
+  addRow(["No", ...r.headers], "th", withNum(["", ...r.headers.map(() => "")]));
   r.rows.forEach((row, i) =>
-    addRow([i + 1, ...row], "td", [
-      "",
-      ...row.map((v, k) => (row.fixed?.has(k) ? "fix" : v === "-" ? "dc" : "")),
-    ]),
+    addRow(
+      [i + 1, ...row],
+      "td",
+      withNum([
+        "",
+        ...row.map((v, k) =>
+          row.fixed?.has(k) ? "fix" : v === "-" ? "dc" : "",
+        ),
+      ]),
+    ),
   );
 
   $("result").replaceChildren(table);
