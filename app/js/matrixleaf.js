@@ -1,5 +1,11 @@
 const JSON_VERSION = 2;
 
+// D.C.(どちらでもよい)の内部表現。ユーザーが入力できない値(制御文字を含む)にして、
+// 値「-」など、ユーザーの入力と衝突しないようにする。画面・コピーでは「-」と表示する
+const DC_MARK = "\u0000D.C.";
+const isDc = (v) => v === DC_MARK;
+const displayValue = (v) => (isDc(v) ? "-" : v);
+
 function cartesianProduct(arrays) {
   return arrays.reduce(
     (acc, current) => acc.flatMap((a) => current.map((c) => [...a, c])),
@@ -67,7 +73,7 @@ function applyRules(data, rows) {
         const index = data.ids.indexOf(action.conditionId);
 
         if (index >= 0) {
-          row[index] = action.action === "FIX" ? action.value : "-";
+          row[index] = action.action === "FIX" ? action.value : DC_MARK;
 
           if (action.action === "FIX") fixed.add(index);
           else fixed.delete(index);
@@ -121,7 +127,7 @@ function buildTsv(headers, rows) {
   const clean = (v) => String(v).replace(/[\t\r\n]+/g, " ");
 
   return (
-    [["No", ...headers], ...rows.map((r, i) => [i + 1, ...r])]
+    [["No", ...headers], ...rows.map((r, i) => [i + 1, ...r.map(displayValue)])]
       .map((r) => r.map(clean).join("\t"))
       .join("\n") + "\n"
   );
@@ -192,13 +198,11 @@ function showResult() {
   addRow(["No", ...r.headers], "th", withNum(["", ...r.headers.map(() => "")]));
   r.rows.forEach((row, i) =>
     addRow(
-      [i + 1, ...row],
+      [i + 1, ...row.map(displayValue)],
       "td",
       withNum([
         "",
-        ...row.map((v, k) =>
-          row.fixed?.has(k) ? "fix" : v === "-" ? "dc" : "",
-        ),
+        ...row.map((v, k) => (row.fixed?.has(k) ? "fix" : isDc(v) ? "dc" : "")),
       ]),
     ),
   );

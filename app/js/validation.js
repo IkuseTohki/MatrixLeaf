@@ -4,6 +4,7 @@
 
 const NUMBER_TEXT = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
 const FULLWIDTH_SEPARATOR = /[\u3001\uFF0C]/; // 全角の「、」「,」
+const CONTROL_CHAR = /[\u0000-\u001F\u007F]/; // D.C. の内部表現(DC_MARK)が制御文字を含むため、値には使えない
 
 // 値一覧の入力(カンマ区切り)を値の配列にする。getConditions() と同じ規則
 function splitValues(text) {
@@ -88,13 +89,13 @@ function validateConditions(list) {
       );
     }
 
-    // D.C.(どちらでもよい)は「-」で表すため、値の「-」と区別できない
-    if (values.includes("-")) {
+    // 制御文字は、D.C. の内部表現と衝突しうるため、値に使えない
+    if (values.some((v) => CONTROL_CHAR.test(v))) {
       add(
         "values",
-        "error",
-        "dash",
-        "値「-」は D.C.(どちらでもよい)と区別できません。ペアワイズでは、この値を含むケースが生成されません",
+        "warn",
+        "control-char",
+        "使えない文字(制御文字)が含まれています。取り除いてください",
       );
     }
 

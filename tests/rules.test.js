@@ -49,7 +49,7 @@ test("applyRules: D.C. / FIX / EXCLUDE と、無効なルールのスキップ",
   assert.deepEqual(
     apply([rule(ifA1, [{ conditionId: "t1", action: "DC", value: "" }])]),
     [
-      ["a1", "-"],
+      ["a1", w.DC_MARK],
       ["a2", "b1"],
       ["a2", "b2"],
     ],

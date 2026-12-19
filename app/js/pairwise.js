@@ -3,19 +3,27 @@
 
 const PAIRWISE_LIMIT = 50000; // 候補行の上限(貪欲法は件数に比例して重くなる)
 
+function valueKey(i, a) {
+  return "v\u0000" + i + "\u0000" + a;
+}
+
 function pairKey(i, a, j, b) {
   return i + "\u0000" + a + "\u0000" + j + "\u0000" + b;
 }
 
-// D.C.("-")を含むペアは網羅の対象外
+// 行が網羅する対象(ペアと、各値)。D.C.(DC_MARK)を含むペアは対象外。
+// 各値も対象に含めるのは、D.C. の行にしか現れない値(例: A=a1 のとき B は D.C.)が、
+// ペアを 1 つも持たず、結果から落ちるのを防ぐため
 function rowPairs(row) {
   const keys = [];
 
   for (let i = 0; i < row.length; i++) {
-    if (row[i] === "-") continue;
+    if (isDc(row[i])) continue;
+
+    keys.push(valueKey(i, row[i]));
 
     for (let j = i + 1; j < row.length; j++) {
-      if (row[j] === "-") continue;
+      if (isDc(row[j])) continue;
 
       keys.push(pairKey(i, row[i], j, row[j]));
     }

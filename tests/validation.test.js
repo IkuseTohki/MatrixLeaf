@@ -72,14 +72,12 @@ test("validateConditions: 全角の区切り(、 ,)は警告し、勝手に区�
   );
 });
 
-test("validateConditions: 値「-」はエラー(D.C. と区別できない)", async (t) => {
+test("validateConditions: 値「-」は普通の値(指摘なし)。制御文字だけを警告する", async (t) => {
   const w = await loadApp();
   t.after(() => w.close());
-  const issue = find(w, [raw("A", "list", "a,-")], "dash");
 
-  assert.equal(issue.level, "error");
-  assert.equal(issue.field, "values");
-  assert.match(issue.text, /ペアワイズ/);
+  assert.deepEqual(kinds(w, [raw("A", "list", "a,-,ー")]), []);
+  assert.deepEqual(kinds(w, [raw("A", "list", "a\u0001b")]), ["control-char"]);
 });
 
 test("validateConditions: 値の重複と、| を含む値", async (t) => {
@@ -131,18 +129,14 @@ test("カードの警告: 入力に応じて表示し、入力欄に印を付け
 
   assert.equal(hint.hidden, true);
 
-  values.value = "引出、預入,-";
+  values.value = "引出、預入,a,a";
   fire(w, values);
 
   assert.equal(hint.hidden, false);
   assert.equal(hint.querySelectorAll(".issue").length, 2);
   assert.equal(values.getAttribute("aria-invalid"), "true");
-  assert.equal(
-    values.dataset.level,
-    "error",
-    "エラーを含むときは error の見た目",
-  );
-  assert.equal(values.value, "引出、預入,-", "入力は変えない");
+  assert.equal(values.dataset.level, "warn");
+  assert.equal(values.value, "引出、預入,a,a", "入力は変えない");
 
   values.value = "a1,a2";
   fire(w, values);
@@ -173,13 +167,14 @@ test("カードの警告: 「未入力」は、入力欄を離れてから表示
 
 /* ---------- チェック実行への統合 ---------- */
 
-test("チェック実行: 条件の入力の問題も報告する(値「-」はエラー)", async (t) => {
+test("チェック実行: 条件の入力の問題も報告する(値「-」は問題にしない)", async (t) => {
   const w = await loadApp();
   t.after(() => w.close());
   setModel(w, {
     conditions: [
-      { name: "A", values: ["a1", "-"] },
-      { name: "A", values: ["x", "x"] },
+      { name: "A", values: ["a1", "a1"] },
+      { name: "A", values: ["x", "y"] },
+      { name: "B", values: ["-", "y"] },
     ],
   });
   w.loadConditionsRaw([...w.getConditionsRaw(), raw("", "list", "", "blank")]);
@@ -187,17 +182,19 @@ test("チェック実行: 条件の入力の問題も報告する(値「-」は�
   const out = plain(w.checkConsistency()).map((i) => `${i.level}:${i.text}`);
 
   assert.ok(
-    out.some((m) => m.startsWith("error:条件「A」") && m.includes("値「-」")),
+    out.some(
+      (m) => m.startsWith("warn:条件「A」") && m.includes("値が重複しています"),
+    ),
   );
   assert.ok(out.some((m) => m.includes("条件名「A」が重複")));
-  assert.ok(out.some((m) => m.includes("値が重複しています")));
   assert.ok(
-    out.some((m) => m.startsWith("warn:条件 3 番目:") && m.includes("未入力")),
+    out.some((m) => m.startsWith("warn:条件 4 番目:") && m.includes("未入力")),
     "名前がない条件は番号で示す",
   );
+  assert.ok(!out.some((m) => m.includes("条件「B」")), "値「-」は問題にしない");
 
   $(w, "runChecks").click();
-  assert.match($(w, "lintChip").textContent, /整合性 エラー/);
+  assert.match($(w, "lintChip").textContent, /整合性 警告/);
 });
 
 test("チェック実行の後、入力途中のカードを増やしただけでも『要再チェック』になる", async (t) => {
