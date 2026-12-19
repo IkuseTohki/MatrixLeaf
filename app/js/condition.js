@@ -24,6 +24,7 @@ function addCondition(c) {
       <button type="button" class="icon-btn" data-action="down" title="下へ" aria-label="下へ">${iconSvg("dn")}</button>
       <button type="button" class="icon-btn" data-action="remove" title="削除" aria-label="削除">${iconSvg("tr")}</button>
     </div>
+    <div class="cond-hint" hidden></div>
   `;
 
   // 値はDOM経由でセット(" などを含んでも壊れない)
@@ -32,9 +33,87 @@ function addCondition(c) {
   card.querySelector(".cond-values").value =
     c?.valuesText ?? c?.values?.join(",") ?? "";
 
+  // 読み込み・復元したカードは、入力済みとして警告を表示する(新規の空カードは、入力欄を離れるまで出さない)
+  if (c) card.dataset.touched = "1";
+
   document.getElementById("conditions").appendChild(card);
 
   return card;
+}
+
+// 入力の検査結果を、各カードの警告として表示する(入力は変えない)
+function renderConditionHints() {
+  const issues = validateConditions(getConditionsRaw());
+
+  document.querySelectorAll("#conditions .condition-card").forEach((card) => {
+    const mine = issues.filter(
+      (i) =>
+        i.conditionId === card.dataset.id &&
+        i.card &&
+        (i.kind !== "incomplete" || card.dataset.touched === "1"),
+    );
+    const hint = card.querySelector(".cond-hint");
+
+    hint.replaceChildren(...mine.map((i) => issueLine(i.level, i.text)));
+    hint.hidden = mine.length === 0;
+
+    for (const [field, selector] of [
+      ["name", ".cond-name"],
+      ["values", ".cond-values"],
+    ]) {
+      const input = card.querySelector(selector);
+      const found = mine.filter((i) => i.field === field);
+
+      if (found.length) {
+        input.setAttribute("aria-invalid", "true");
+        input.dataset.level = found.some((i) => i.level === "error")
+          ? "error"
+          : "warn";
+      } else {
+        input.removeAttribute("aria-invalid");
+        delete input.dataset.level;
+      }
+    }
+  });
+}
+
+// Excel の列・行(改行・タブ区切り)を貼り付けたら、カンマ区切りの値にする
+function pasteIntoValues(e) {
+  const input = e.target;
+
+  if (!input.classList?.contains("cond-values")) return;
+
+  const text = e.clipboardData?.getData("text") ?? "";
+
+  if (!/[\r\n\t]/.test(text)) return; // 1 行の貼り付けは、そのまま
+
+  const items = text
+    .split(/\r\n|\r|\n|\t/)
+    .map((v) => v.trim())
+    .filter(Boolean);
+
+  if (!items.length) return;
+
+  e.preventDefault();
+
+  // 前後に値があれば、区切りのカンマを補う
+  const before = input.value.slice(0, input.selectionStart);
+  const after = input.value.slice(input.selectionEnd);
+  const joined =
+    (before && !before.endsWith(",") ? "," : "") +
+    items.join(",") +
+    (after && !after.startsWith(",") ? "," : "");
+
+  // execCommand は、ブラウザ標準の取り消し(Ctrl+Z)に残る。使えなければ直接書き換える
+  if (!(
+    typeof document.execCommand === "function" &&
+    document.execCommand("insertText", false, joined)
+  )) {
+    input.setRangeText(joined, input.selectionStart, input.selectionEnd, "end");
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+
+  toast(`貼り付けた内容を ${items.length} 個の値に区切りました`);
 }
 
 function loadConditions(conditions) {
@@ -136,6 +215,19 @@ document.addEventListener("DOMContentLoaded", () => {
   container.addEventListener("input", (e) => {
     notifyConditionsChanged();
     recordTyping("条件を編集", e.target);
+  });
+
+  document.addEventListener(CONDITIONS_CHANGED, renderConditionHints);
+  container.addEventListener("paste", pasteIntoValues);
+
+  // 入力欄を離れたら「未入力」の警告も表示する
+  container.addEventListener("focusout", (e) => {
+    const card = e.target.closest(".condition-card");
+
+    if (card && !card.contains(e.relatedTarget)) {
+      card.dataset.touched = "1";
+      renderConditionHints();
+    }
   });
 
   document.getElementById("add").addEventListener("click", () => {

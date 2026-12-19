@@ -107,6 +107,11 @@ function resultSnapshot() {
   return conditionsSnapshot() + "\n" + JSON.stringify(rules);
 }
 
+// 整合性チェックの結果に影響する内容(結果に加えて、入力途中のカードも含む)
+function consistencySnapshot() {
+  return resultSnapshot() + "\n" + JSON.stringify(getConditionsRaw());
+}
+
 function boundarySnapshot() {
   return conditionsSnapshot() + "\n" + JSON.stringify(getBoundaries());
 }
@@ -394,6 +399,23 @@ function loadJson() {
 
         if (version > JSON_VERSION) {
           alert("新しいバージョンのJSONのため読み込めません");
+          return;
+        }
+
+        const problems = validateImport(json);
+
+        if (problems.length) {
+          const shown = problems.slice(0, 5).map((p) => `・${p}`);
+          const rest =
+            problems.length > 5 ? [`…ほか ${problems.length - 5} 件`] : [];
+
+          alert(
+            [
+              "JSON を読み込めませんでした(現在の内容は変わっていません)",
+              ...shown,
+              ...rest,
+            ].join("\n"),
+          );
           return;
         }
 

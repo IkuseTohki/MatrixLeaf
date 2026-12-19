@@ -12,7 +12,7 @@ function setLintState(state) {
 }
 
 function markChecked(kind) {
-  if (kind === "consistency") consistencySnap = resultSnapshot();
+  if (kind === "consistency") consistencySnap = consistencySnapshot();
   if (kind === "boundary") boundarySnap = boundarySnapshot();
 
   refreshStatus();
@@ -44,7 +44,7 @@ function refreshStatus() {
 
   // チェック結果
   const consistencyStale =
-    consistencySnap !== null && consistencySnap !== resultSnapshot();
+    consistencySnap !== null && consistencySnap !== consistencySnapshot();
   const boundaryStale =
     boundarySnap !== null && boundarySnap !== boundarySnapshot();
 

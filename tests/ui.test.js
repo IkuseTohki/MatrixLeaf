@@ -6,7 +6,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { loadApp, $, fire, plain, setModel } = require("./helpers/app");
+const { loadApp, $, fire, plain, setModel, rule } = require("./helpers/app");
 
 const ROOT = path.resolve(__dirname, "..");
 const css = fs.readFileSync(path.join(ROOT, "app", "css", "style.css"), "utf8");
@@ -190,4 +190,54 @@ test("結果テーブルは、列幅が文字数にフィットする(画面幅�
     /#result\s*\{[^}]*overflow-x:\s*auto/,
     "幅が足りない場合は横スクロール",
   );
+});
+
+test("結果テーブル: 数値型の列と No 列は右寄せ、それ以外は左寄せ(左右の余白は 15px)", async (t) => {
+  const w = await loadApp();
+  t.after(() => w.close());
+  setModel(w, {
+    conditions: [
+      { name: "区分", values: ["a", "b"] },
+      { name: "金額", type: "number", values: ["0", "1"] },
+      { name: "備考", type: "string", values: ["x"] },
+    ],
+  });
+  w.generate();
+
+  const isNum = (selector) =>
+    [...w.document.querySelectorAll(selector)].map((el) =>
+      el.classList.contains("num"),
+    );
+
+  assert.deepEqual(isNum("#result tr:first-child th"), [
+    true,
+    false,
+    true,
+    false,
+  ]);
+  assert.deepEqual(isNum("#result tr:nth-child(2) td"), [
+    true,
+    false,
+    true,
+    false,
+  ]);
+
+  // D.C.(-)になったセルも、数値列なら右寄せのまま
+  w.loadRules([
+    rule(
+      [{ conditionId: "t0", operator: "=", value: "a" }],
+      [{ conditionId: "t1", action: "DC", value: "" }],
+    ),
+  ]);
+  w.generate();
+  const dc = w.document.querySelector("#result td.dc");
+
+  assert.ok(dc.classList.contains("num"));
+
+  assert.match(
+    css,
+    /#result th\.num,\s*#result td\.num\s*\{[^}]*text-align:\s*right/,
+  );
+  assert.match(css, /#result th\s*\{[^}]*padding:\s*\d+px 15px/);
+  assert.match(css, /#result td\s*\{[^}]*padding:\s*\d+px 15px/);
 });

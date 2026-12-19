@@ -77,6 +77,14 @@ function checkConsistency() {
   const push = (level, text) => issues.push({ level, text });
   const seen = new Map();
 
+  // 条件の入力(カードの警告と同じ検査)
+  validateConditions(getConditionsRaw()).forEach((c) =>
+    push(
+      c.level,
+      `${c.name ? `条件「${c.name}」` : `条件 ${c.index + 1} 番目`}: ${c.text}`,
+    ),
+  );
+
   allRules.forEach((r, i) => {
     const L = ruleLabel(r, i);
 

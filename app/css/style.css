@@ -76,6 +76,10 @@ input:disabled, select:disabled { background: #eef1ef; color: #7a8a82; }
 /* 条件: 1行カード */
 #conditions { display: flex; flex-direction: column; gap: 4px; max-width: 760px; container-type: inline-size; }
 .condition-card { display: grid; grid-template-columns: 160px 96px 1fr auto; grid-template-areas: "n t v a"; gap: 8px; align-items: center; padding: 6px 12px; }
+.cond-hint { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 2px; }
+.cond-hint .issue { margin: 0; padding: 2px 8px; font-size: 12px; }
+input[aria-invalid="true"] { border-color: #d98a00; background: #fffaf0; }
+input[aria-invalid="true"][data-level="error"] { border-color: #b3261e; background: #fff6f5; }
 .cond-name { grid-area: n; font-weight: 700; } .cond-type { grid-area: t; } .cond-values { grid-area: v; } .condition-card .card-actions { grid-area: a; }
 
 /* 制約条件: 標準カード */

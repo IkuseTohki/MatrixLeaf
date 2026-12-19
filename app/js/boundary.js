@@ -26,6 +26,23 @@ function fillBoundarySelect(select, selectedId) {
 
   setOptions(select, items, selectedId);
   select.closest(".card").classList.toggle("invalid", broken);
+  syncBoundaryInputs(select.closest(".card"));
+}
+
+// 文字列型の条件の境界値は、文字数なので 0 以上の整数に限る(入力欄の制約)
+function syncBoundaryInputs(card) {
+  const select = card.querySelector(".boundary-condition");
+  const info = getBoundaryCandidates().find((c) => c.id === select.value);
+
+  card.querySelectorAll(".boundary-min, .boundary-max").forEach((input) => {
+    if (info?.type === "string") {
+      input.min = "0";
+      input.step = "1";
+    } else {
+      input.removeAttribute("min");
+      input.removeAttribute("step");
+    }
+  });
 }
 
 function createBoundaryCard(b) {
@@ -137,10 +154,19 @@ function boundaryCheck() {
       return;
     }
 
+    // 文字列型の境界値は文字数なので、0 以上の整数
+    if (
+      type === "string" &&
+      (!Number.isInteger(min) || !Number.isInteger(max) || min < 0)
+    ) {
+      add("warn", name, "文字列型の境界値は 0 以上の整数で指定してください");
+      return;
+    }
+
     const actual =
       type === "number"
         ? data.values[i].map(Number)
-        : data.values[i].map((v) => v.length);
+        : data.values[i].map((v) => [...v].length);
 
     const expected = [
       ...new Set([min - 1, min, min + 1, max - 1, max, max + 1]),
@@ -180,6 +206,12 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   document.getElementById("addBoundary").addEventListener("click", addBoundary);
+
+  document.getElementById("boundaries").addEventListener("change", (e) => {
+    if (e.target.matches(".boundary-condition")) {
+      syncBoundaryInputs(e.target.closest(".card"));
+    }
+  });
 
   document.getElementById("boundaries").addEventListener("input", (e) => {
     recordTyping("境界値を編集", e.target);
