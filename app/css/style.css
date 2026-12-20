@@ -11,6 +11,14 @@ h2, h4 { margin: 0; }
 input, select { font: inherit; font-size: 13px; min-width: 0; padding: 5px 8px; border: 1px solid #b9c7bf; border-radius: 5px; background: #fff; color: #1c2b24; }
 input:focus, select:focus, button:focus-visible { outline: 2px solid #1f7a54; outline-offset: 1px; }
 input:disabled, select:disabled { background: #eef1ef; color: #7a8a82; }
+/* 入力欄: マウスを重ねると、枠と背景がわずかに変わり、入力できることを示す(タッチ端末・無効・警告中・入力中は除く) */
+input, select { transition: border-color .12s, background-color .12s; }
+select, input[type="checkbox"] { cursor: pointer; }
+@media (hover: hover) {
+  input:not([type="checkbox"]):not([type="radio"]):hover:not(:disabled):not(:focus):not([aria-invalid="true"]),
+  select:hover:not(:disabled):not(:focus) { border-color: #7f9a8c; background-color: #f6faf8; }
+}
+@media (prefers-reduced-motion: reduce) { input, select { transition: none; } }
 .btn { font: inherit; font-size: 13px; padding: 6px 12px; border: 1px solid #b9c7bf; border-radius: 6px; background: #fff; color: #1c2b24; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
 .btn:hover:not(:disabled) { background: #eaf0ec; }
 .btn.pri { background: #1f7a54; border-color: #1f7a54; color: #fff; font-weight: 700; }

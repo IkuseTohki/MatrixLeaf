@@ -241,3 +241,30 @@ test("結果テーブル: 数値型の列と No 列は右寄せ、それ以外�
   assert.match(css, /#result th\s*\{[^}]*padding:\s*\d+px 15px/);
   assert.match(css, /#result td\s*\{[^}]*padding:\s*\d+px 15px/);
 });
+
+test("入力欄: マウスを重ねると枠と背景がわずかに変わる(タッチ端末・無効・警告中・入力中・チェックボックスは除く)", () => {
+  const block =
+    css.match(/@media \(hover: hover\) \{([^}]*\{[^}]*\}[^}]*)\}/)?.[1] ?? "";
+
+  assert.ok(
+    block,
+    "@media (hover: hover) の中に定義している(タッチ端末では働かない)",
+  );
+  assert.match(block, /border-color/);
+  assert.match(block, /background-color/);
+
+  for (const excluded of [
+    ":not(:disabled)",
+    ":not(:focus)",
+    ':not([aria-invalid="true"])',
+    ':not([type="checkbox"])',
+  ]) {
+    assert.ok(block.includes(excluded), `${excluded} を除外している`);
+  }
+
+  assert.match(
+    css,
+    /select,\s*input\[type="checkbox"\]\s*\{\s*cursor:\s*pointer/,
+    "選択肢・チェックボックスは pointer",
+  );
+});
