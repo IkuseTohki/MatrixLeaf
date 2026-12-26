@@ -81,10 +81,10 @@ app/                 アプリ本体(配布するのはこのフォルダだけ)
 tests/               回帰テスト(node:test + jsdom)
 scripts/check.js     静的チェック
 docs/                設計メモ(DESIGN.md)・リリース手順(RELEASE.md)
-CLAUDE.md            開発ガイド(規約・決定済みの仕様)
+AGENTS.md            開発ガイド(規約・決定済みの仕様。AI への指示も兼ねる)
 ```
 
-フレームワークやビルドは使いません。設計・規約は [CLAUDE.md](CLAUDE.md)、設計判断の理由は
+フレームワークやビルドは使いません。設計・規約は [AGENTS.md](AGENTS.md)、設計判断の理由は
 [docs/DESIGN.md](docs/DESIGN.md)、リリースの手順は [docs/RELEASE.md](docs/RELEASE.md) にあります。
 
 ## ライセンス

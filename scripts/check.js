@@ -213,8 +213,19 @@ if (!fs.existsSync(attrsPath)) {
     .map((l) => l.trim())
     .filter((l) => l && !l.startsWith("#"));
 
+  let eolLf = false;
+
   for (const line of lines) {
     const [target, ...flags] = line.split(/\s+/);
+
+    if (
+      target === "*" &&
+      flags.includes("text=auto") &&
+      flags.includes("eol=lf")
+    ) {
+      eolLf = true;
+    }
+
     const name = target.replace(/^\//, "").replace(/\/$/, "");
 
     if (
@@ -224,6 +235,54 @@ if (!fs.existsSync(attrsPath)) {
       fail(
         `.gitattributes: ${name} は配布物に含める必要があります(export-ignore を外してください)`,
       );
+    }
+  }
+
+  if (!eolLf) {
+    fail(
+      ".gitattributes に `* text=auto eol=lf` がありません(Windows で整形チェックが失敗します)",
+    );
+  }
+}
+
+// 10. AI 向けの指示: AGENTS.md を本体にし、AI 別のファイルは薄く保つ(内容をコピーしない)
+if (!fs.existsSync(path.join(ROOT, "AGENTS.md"))) {
+  fail("AGENTS.md がありません(AI 向けの指示の本体)");
+}
+
+const claudePath = path.join(ROOT, "CLAUDE.md");
+
+if (fs.existsSync(claudePath)) {
+  const claude = fs.readFileSync(claudePath, "utf8");
+
+  if (!/^@AGENTS\.md\s*$/m.test(claude)) {
+    fail(
+      "CLAUDE.md が、先頭付近の `@AGENTS.md` で AGENTS.md を取り込んでいません",
+    );
+  }
+
+  if (claude.split("\n").length > 40) {
+    fail(
+      "CLAUDE.md が長すぎます(共通ルールは AGENTS.md に書き、CLAUDE.md は Claude 固有の事柄だけにしてください)",
+    );
+  }
+}
+
+const commandsDir = path.join(ROOT, ".claude", "commands");
+
+if (fs.existsSync(commandsDir)) {
+  for (const f of fs
+    .readdirSync(commandsDir)
+    .filter((n) => n.endsWith(".md"))) {
+    const body = fs.readFileSync(path.join(commandsDir, f), "utf8");
+    const ref = body.match(/docs\/ai\/[\w-]+\.md/)?.[0];
+
+    if (!ref) {
+      fail(
+        `.claude/commands/${f}: 本文は docs/ai/ に置き、ここからは参照だけにしてください`,
+      );
+    } else if (!fs.existsSync(path.join(ROOT, ref))) {
+      fail(`.claude/commands/${f}: 参照先がありません: ${ref}`);
     }
   }
 }

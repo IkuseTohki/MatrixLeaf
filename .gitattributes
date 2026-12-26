@@ -1,3 +1,6 @@
+# 改行コードを LF にそろえる(Windows の CRLF で、整形チェック(prettier)が失敗するのを防ぐ)
+* text=auto eol=lf
+
 # GitHub が自動生成するソース ZIP と git archive から除外する(git clone には影響しない)
 # 配布物には、アプリ(app/)・LICENSE・README だけを残す
 # LICENSE は MIT の条件(著作権表示の同梱)のため、除外しない
@@ -11,6 +14,7 @@
 tests             export-ignore
 scripts           export-ignore
 docs              export-ignore
+AGENTS.md         export-ignore
 CLAUDE.md         export-ignore
 package.json      export-ignore
 package-lock.json export-ignore
