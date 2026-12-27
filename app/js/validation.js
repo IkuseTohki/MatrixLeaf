@@ -121,6 +121,25 @@ function validateConditions(list) {
       );
     }
 
+    // 対になる言葉の片方しかない場合は、もう片方の追加を提案する(入力は変えない)
+    if (name && values.length) {
+      for (const pair of OPPOSITE_PAIRS) {
+        const hitsA = values.filter((v) => pair.a.test(v));
+        const hitsB = values.filter((v) => pair.b.test(v));
+        const suggest = (hits, label) =>
+          add(
+            "values",
+            "info",
+            "opposite",
+            `提案: 「${listText(hits)}」に対応する「${label}」の値がありません。必要なら追加を検討してください`,
+            false,
+          );
+
+        if (hitsA.length && !hitsB.length) suggest(hitsA, pair.bLabel);
+        if (hitsB.length && !hitsA.length) suggest(hitsB, pair.aLabel);
+      }
+    }
+
     if (c.type === "number") {
       const bad = values.filter((v) => !NUMBER_TEXT.test(v));
 
@@ -153,6 +172,33 @@ function validateConditions(list) {
 
   return issues;
 }
+
+// 対になる言葉。片方しかない条件に、もう片方の値の追加を提案する(チェック結果にだけ出し、カードには出さない)。
+// 辞書を増やすときは、ここに足す。「あり」のように語尾で判定するものは `$` を付け、`ON` のように
+// 値そのものが一致するものは `^` と `$` で固定する。
+// 注意: 正規表現の後読み(lookbehind)は、対応ブラウザの下限(Safari 14.1)で使えないので書かない。
+// 例: 「以上」の対は「以下」だけでなく「未満」でもある(「0以上10未満」と「10以上」で範囲を分けるため)
+const OPPOSITE_PAIRS = [
+  {
+    a: /以上|超過|超える|[\d０-９]超/,
+    aLabel: "以上・超",
+    b: /以下|未満/,
+    bLabel: "以下・未満",
+  },
+  {
+    a: /(あり|有り|有)$/,
+    aLabel: "あり・有",
+    b: /(なし|無し|無)$/,
+    bLabel: "なし・無",
+  },
+  { a: /有効$/, aLabel: "有効", b: /無効$/, bLabel: "無効" },
+  { a: /(^|[^不許])可$/, aLabel: "可", b: /不可$/, bLabel: "不可" },
+  { a: /許可$/, aLabel: "許可", b: /(拒否|禁止)$/, bLabel: "拒否・禁止" },
+  { a: /正常$/, aLabel: "正常", b: /異常$/, bLabel: "異常" },
+  { a: /成功$/, aLabel: "成功", b: /失敗$/, bLabel: "失敗" },
+  { a: /^on$/i, aLabel: "ON", b: /^off$/i, bLabel: "OFF" },
+  { a: /^yes$/i, aLabel: "Yes", b: /^no$/i, bLabel: "No" },
+];
 
 const IMPORT_TYPES = ["list", "number", "string"];
 const IMPORT_OPERATORS = ["=", "!=", ">", ">=", "<", "<="];

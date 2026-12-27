@@ -158,6 +158,7 @@ const TOO_NEW_JS = [
   [/\.(toSorted|toReversed|toSpliced)\(/, "toSorted 等(110+)"],
   [/\bcrypto\.randomUUID\b/, "crypto.randomUUID(92+)。uid() を使う"],
   [/\bstatic\s*\{/, "クラスの static ブロック(94+)"],
+  [/\(\?<[=!]/, "正規表現の後読み(lookbehind。Safari 16.4+)"],
 ];
 const TOO_NEW_CSS = [
   [/:has\(/, ":has()(105+)"],

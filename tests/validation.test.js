@@ -431,3 +431,161 @@ test("JSON 読込: 正しい JSON は反映され、履歴に 1 件残る(versio
   });
   assert.deepEqual(plain(w.getConditionsRaw().map((c) => c.name)), ["旧形式"]);
 });
+
+/* ---------- 対になる言葉の提案(チェック結果にだけ出す) ---------- */
+
+const suggestions = (w, list) =>
+  plain(w.validateConditions(list)).filter((i) => i.kind === "opposite");
+
+test("提案: 以上だけで以下・未満が無いとき、追加を提案する(情報。カードには出さない)", async (t) => {
+  const w = await loadApp();
+  t.after(() => w.close());
+  const found = suggestions(w, [raw("年齢", "list", "20以上,30以上")]);
+
+  assert.equal(found.length, 1);
+  assert.equal(found[0].level, "info");
+  assert.equal(found[0].card, false);
+  assert.match(found[0].text, /^提案: /);
+  assert.match(found[0].text, /20以上、30以上/);
+  assert.match(found[0].text, /以下・未満/);
+});
+
+test("提案: 範囲の書き方(以上と未満など)は、対がそろっているので提案しない", async (t) => {
+  const w = await loadApp();
+  t.after(() => w.close());
+  const none = (text) =>
+    assert.deepEqual(suggestions(w, [raw("A", "list", text)]), [], text);
+
+  none("0以上10未満,10以上");
+  none("100以上,99以下");
+  none("10以上20以下"); // 1 つの値に両方ある
+  none("100超,50以下");
+});
+
+test("提案: 以下・未満だけなら以上・超を、「100超」だけなら以下・未満を提案する", async (t) => {
+  const w = await loadApp();
+  t.after(() => w.close());
+
+  assert.match(
+    suggestions(w, [raw("A", "list", "10未満")])[0].text,
+    /以上・超/,
+  );
+  assert.match(
+    suggestions(w, [raw("A", "list", "10以下")])[0].text,
+    /以上・超/,
+  );
+  assert.match(
+    suggestions(w, [raw("A", "list", "100超")])[0].text,
+    /以下・未満/,
+  );
+});
+
+test("提案: あり/なし・有効/無効・可/不可・許可/拒否・正常/異常・成功/失敗・ON/OFF・Yes/No", async (t) => {
+  const w = await loadApp();
+  t.after(() => w.close());
+  const labelOf = (text) =>
+    suggestions(w, [raw("A", "list", text)]).map(
+      (s) => s.text.match(/「([^」]*)」の値がありません/)[1],
+    );
+
+  assert.deepEqual(labelOf("ポイントあり,ポイント使用"), ["なし・無"]);
+  assert.deepEqual(labelOf("無"), ["あり・有"]);
+  assert.deepEqual(labelOf("有効"), ["無効"]);
+  assert.deepEqual(labelOf("異常"), ["正常"]);
+  assert.deepEqual(labelOf("成功"), ["失敗"]);
+  assert.deepEqual(labelOf("ON"), ["OFF"]);
+  assert.deepEqual(labelOf("yes"), ["No"]);
+
+  // 対がそろっていれば、提案しない
+  for (const text of [
+    "あり,なし",
+    "有,無",
+    "有効,無効",
+    "可,不可",
+    "許可,拒否",
+    "正常,異常",
+    "成功,失敗",
+    "on,OFF",
+  ]) {
+    assert.deepEqual(labelOf(text), [], text);
+  }
+});
+
+test("提案: 「不可」は「可」と数えず、「許可」は「不可」の対にしない", async (t) => {
+  const w = await loadApp();
+  t.after(() => w.close());
+  const labelOf = (text) =>
+    suggestions(w, [raw("A", "list", text)]).map(
+      (s) => s.text.match(/「([^」]*)」の値がありません/)[1],
+    );
+
+  assert.deepEqual(labelOf("不可"), ["可"]);
+  assert.deepEqual(labelOf("可"), ["不可"]);
+  assert.deepEqual(
+    labelOf("許可"),
+    ["拒否・禁止"],
+    "許可は、不可ではなく、拒否・禁止と対にする",
+  );
+});
+
+test("提案: 語の一部にたまたま含まれるだけでは提案しない(有料・無料・SEASON など)", async (t) => {
+  const w = await loadApp();
+  t.after(() => w.close());
+
+  for (const text of [
+    "有料,無料",
+    "SEASON",
+    "ありがとう",
+    "可能性",
+    "異常値の確認",
+  ]) {
+    assert.deepEqual(suggestions(w, [raw("A", "list", text)]), [], text);
+  }
+});
+
+test("提案: 条件ごとに判定する。未入力の条件には出さない", async (t) => {
+  const w = await loadApp();
+  t.after(() => w.close());
+  const found = suggestions(w, [
+    raw("A", "list", "20以上", "a"),
+    raw("B", "list", "30以下", "b"),
+    raw("C", "list", "10以上,20以下", "c"),
+    raw("", "list", "20以上", "d"),
+  ]);
+
+  assert.deepEqual(
+    found.map((s) => s.conditionId),
+    ["a", "b"],
+  );
+});
+
+test("提案は、チェック結果にだけ出る(カードの警告・整合性の状態には影響せず、入力も変えない)", async (t) => {
+  const w = await loadApp();
+  t.after(() => w.close());
+  setModel(w, { conditions: [{ name: "年齢", values: ["20以上", "30以上"] }] });
+
+  const card = w.document.querySelector(".condition-card");
+
+  assert.equal(
+    card.querySelector(".cond-hint").hidden,
+    true,
+    "カードには出さない",
+  );
+
+  $(w, "runChecks").click();
+
+  const line = w.document.querySelector("#consistencyResult .issue.info");
+
+  assert.ok(line, "チェック結果には出る");
+  assert.match(line.textContent, /条件「年齢」: 提案: 「20以上、30以上」/);
+  assert.equal(
+    $(w, "lintChip").textContent,
+    "整合性 OK",
+    "提案は、問題の件数に含めない",
+  );
+  assert.equal(
+    card.querySelector(".cond-values").value,
+    "20以上,30以上",
+    "入力は変えない",
+  );
+});
